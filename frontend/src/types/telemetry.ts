@@ -54,6 +54,24 @@ export interface TelemetryStreamFilter {
   samplingIntervalMs?: number;
 }
 
+export interface UseTelemetryOptions {
+  deviceId?: string;
+  metric?: string;
+  bufferSize?: number;
+  autoConnect?: boolean;
+}
+
+export interface UseTelemetryResult {
+  readings: TelemetryDataPoint[];
+  latestReading: TelemetryDataPoint | null;
+  stats: Record<string, TelemetryAggregatedStats>;
+  isConnected: boolean;
+  clearReadings: () => void;
+  pause: () => void;
+  resume: () => void;
+  isPaused: boolean;
+}
+
 /**
  * Standard Telemetry Chart Color Palettes and Series Configurations
  */
