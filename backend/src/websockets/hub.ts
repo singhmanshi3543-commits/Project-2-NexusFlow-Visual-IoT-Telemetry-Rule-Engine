@@ -42,26 +42,56 @@ class WebSocketHub {
   }
 
   broadcast(eventName: string, payload: any): void {
-    if (!this.wss || this.clients.size === 0) return;
+    if (!this.wss || this.clients.size === 0) {
+        return;
+    }
 
-    // Build payload compatible with both legacy and new frontend expectations
-    const message = JSON.stringify({
-      event: eventName,
-      data: payload,
-      // Compatibility aliases
-      telemetry: eventName === 'telemetry:update' || eventName === 'new_telemetry' ? payload : undefined,
-      alert: eventName === 'alert:created' || eventName === 'new_alert' ? payload : undefined,
-      timestamp: new Date().toISOString(),
-    });
+    // Prepare the message only once
+    let message: string;
 
+    try {
+        message = JSON.stringify({
+            event: eventName,
+            data: payload,
+
+            // Maintain backward compatibility
+            telemetry:
+                eventName === 'telemetry:update' ||
+                eventName === 'new_telemetry'
+                    ? payload
+                    : undefined,
+
+            alert:
+                eventName === 'alert:created' ||
+                eventName === 'new_alert'
+                    ? payload
+                    : undefined,
+
+            timestamp: new Date().toISOString(),
+        });
+    } catch (error) {
+        console.error('[WebSocket] Message serialization failed:', error);
+        return;
+    }
+
+    // Send message to all active clients
     for (const client of this.clients) {
-      if (client.readyState === WebSocket.OPEN) {
-        try {
-          client.send(message);
-        } catch (err) {
-          console.error('[WebSocket] Send failed:', err);
+        if (client.readyState !== WebSocket.OPEN) {
+            this.clients.delete(client);
+            continue;
         }
-      }
+
+        try {
+            client.send(message, (error) => {
+                if (error) {
+                    console.error('[WebSocket] Delivery failed:', error.message);
+                    this.clients.delete(client);
+                }
+            });
+        } catch (error) {
+            console.error('[WebSocket] Send error:', error);
+            this.clients.delete(client);
+        }
     }
   }
 
