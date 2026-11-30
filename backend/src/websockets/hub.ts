@@ -96,7 +96,18 @@ class WebSocketHub {
   }
 
   getConnectedCount(): number {
-    return this.clients.size;
+    let activeClients = 0;
+
+    for (const client of this.clients) {
+        if (client.readyState === WebSocket.OPEN) {
+            activeClients++;
+        } else {
+            // Remove inactive connections
+            this.clients.delete(client);
+        }
+    }
+
+    return activeClients;
   }
 }
 
