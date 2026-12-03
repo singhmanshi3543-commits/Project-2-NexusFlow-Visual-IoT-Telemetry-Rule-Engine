@@ -95,15 +95,40 @@ export class WebhookService {
         this.recordDelivery(record);
         console.log(`[Webhook] 🌐 Dispatched to ${url} | HTTP ${response.status} | Latency: ${latencyMs}ms`);
         return record;
-      } catch (err: any) {
-        clearTimeout(timer);
-        lastError = err.name === 'AbortError' ? `Timeout after ${timeoutMs}ms` : err.message;
-        console.warn(`[Webhook] Attempt ${attempt}/${retries} failed for ${url}: ${lastError}`);
-        if (attempt < retries) {
-          // Wait briefly before retry
-          await new Promise(r => setTimeout(r, 200 * attempt));
-        }
-      }
+      }catch (err: any) {
+    clearTimeout(timer);
+
+    lastError = err.name === 'AbortError'
+        ? `Timeout after ${timeoutMs}ms`
+        : err.message;
+
+    console.warn(
+       ` [Webhook] Attempt ${attempt}/${retries} failed for ${url}: ${lastError}`
+    );
+
+    if (attempt < retries) {
+        // Exponential backoff with random jitter
+        const baseDelay = 500;
+        const maxDelay = 5000;
+
+        const exponentialDelay = Math.min(
+            baseDelay * Math.pow(2, attempt - 1),
+            maxDelay
+        );
+
+        const jitter = Math.floor(Math.random() * 250);
+
+        const retryDelay = exponentialDelay + jitter;
+
+        console.log(
+            `[Webhook] Retrying in ${retryDelay}ms...`
+        );
+
+        await new Promise(resolve =>
+            setTimeout(resolve, retryDelay)
+        );
+    }
+} 
     }
 
     const failureRecord: WebhookDeliveryRecord = {
