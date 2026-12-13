@@ -12,6 +12,7 @@ import {
 import { Device, TelemetryReading } from '../types';
 import { useTelemetry } from '../hooks/useTelemetry';
 import { ConnectionStatus } from '../components/common/ConnectionStatus';
+import { ErrorMessage } from '../components/common/ErrorMessage';
 import { SensorMetricCard } from './SensorMetricCard';
 import { SensorStatus } from './SensorStatus';
 import '../styles/TelemetryDashboard.css';
@@ -58,6 +59,7 @@ function computeRange(
 
 export const TelemetryDashboard: React.FC = () => {
   const [selectedDeviceId, setSelectedDeviceId] = useState<string>('all');
+  const [dismissedError, setDismissedError] = useState<string | null>(null);
 
   const {
     readingsByDevice,
@@ -70,10 +72,18 @@ export const TelemetryDashboard: React.FC = () => {
     error,
     isConnected,
     connectionStatus,
+    lastError,
     lastUpdated,
     reconnect,
     refresh,
   } = useTelemetry();
+
+  const activeErrorMessage =
+    !isConnected && lastError
+      ? lastError
+      : error && error !== dismissedError
+      ? error
+      : null;
 
   // Merge API device inventory with any devices discovered from live WebSocket packets
   const deviceEntries: CombinedDeviceView[] = useMemo(() => {
@@ -279,6 +289,29 @@ export const TelemetryDashboard: React.FC = () => {
           <Clock className="w-5 h-5 text-blue-400" aria-hidden="true" />
         </div>
       </div>
+
+      {/* Non-blocking Error Feedback */}
+      {activeErrorMessage && (hasData || deviceEntries.length > 0) && (
+        <ErrorMessage
+          compact
+          variant={isConnected ? 'warning' : 'error'}
+          title={isConnected ? 'Telemetry Snapshot Warning' : 'Telemetry Stream Disconnected'}
+          message={activeErrorMessage}
+          onRetry={() => {
+            if (!isConnected) {
+              reconnect();
+            } else {
+              void refresh();
+            }
+          }}
+          retryLabel={isConnected ? 'Retry Fetch' : 'Reconnect'}
+          onDismiss={
+            isConnected && error
+              ? () => setDismissedError(error)
+              : undefined
+          }
+        />
+      )}
 
       {/* Loading / Empty / Live Content */}
       {isLoading ? (
