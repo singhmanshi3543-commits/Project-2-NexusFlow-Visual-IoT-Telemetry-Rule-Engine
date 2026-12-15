@@ -1,0 +1,246 @@
+.react-flow__node.nf-exec-node {
+  position: relative;
+  border-radius: 0.75rem;
+  transition: box-shadow 0.25s ease, transform 0.18s ease, opacity 0.2s ease, filter 0.2s ease;
+}
+
+.react-flow__node.nf-exec-node:hover {
+  transform: translateY(-1px);
+}
+
+.react-flow__node.nf-exec-node:hover > div {
+  filter: brightness(1.06);
+}
+
+.react-flow__node.nf-exec-node.selected > div {
+  box-shadow: 0 0 0 2px #38bdf8, 0 12px 26px -8px rgba(56, 189, 248, 0.45) !important;
+}
+
+.react-flow__node.nf-exec-node--executed:not(.nf-exec-node--running):not(.nf-exec-node--failed) > div {
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.03) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+.react-flow__node.nf-exec-node::after {
+  content: '';
+  position: absolute;
+  top: -0.55rem;
+  right: 0.55rem;
+  padding: 0.1rem 0.42rem;
+  border-radius: 9999px;
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.25;
+  pointer-events: none;
+  z-index: 5;
+  border: 1px solid transparent;
+  opacity: 0;
+  transform: translateY(2px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.react-flow__node.nf-exec-node:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 3px;
+}
+
+/* Pending / Idle Node */
+.react-flow__node.nf-exec-node--pending > div {
+  border-color: rgba(51, 65, 85, 0.85);
+}
+
+.react-flow__node.nf-exec-node--pending::after {
+  content: 'PENDING';
+  background-color: rgba(15, 23, 42, 0.92);
+  border-color: rgba(71, 85, 105, 0.75);
+  color: #94a3b8;
+  opacity: 0.85;
+  transform: translateY(0);
+}
+
+/* Running / Active Execution Node */
+.react-flow__node.nf-exec-node--running > div {
+  border-color: #06b6d4 !important;
+  box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.35), 0 0 24px 2px rgba(6, 182, 212, 0.45) !important;
+  animation: nf-node-running-pulse 1.5s ease-in-out infinite;
+}
+
+.react-flow__node.nf-exec-node--running::after {
+  content: 'RUNNING';
+  background-color: rgba(8, 51, 68, 0.96);
+  border-color: rgba(6, 182, 212, 0.8);
+  color: #22d3ee;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Successful Execution Node */
+.react-flow__node.nf-exec-node--success > div {
+  border-color: rgba(34, 197, 94, 0.75) !important;
+  box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.28), 0 0 16px rgba(34, 197, 94, 0.22) !important;
+}
+
+.react-flow__node.nf-exec-node--success::after {
+  content: 'SUCCESS';
+  background-color: rgba(5, 46, 22, 0.95);
+  border-color: rgba(34, 197, 94, 0.75);
+  color: #4ade80;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Condition Filtered (evaluated normal / did not trigger branch) */
+.react-flow__node.nf-exec-node--filtered > div {
+  border-color: rgba(100, 116, 139, 0.75) !important;
+  opacity: 0.86;
+}
+
+.react-flow__node.nf-exec-node--filtered::after {
+  content: 'FILTERED';
+  background-color: rgba(30, 41, 59, 0.94);
+  border-color: rgba(100, 116, 139, 0.7);
+  color: #cbd5e1;
+  opacity: 0.95;
+  transform: translateY(0);
+}
+
+/* Alert / Threshold Triggered Node */
+.react-flow__node.nf-exec-node--alert > div {
+  border-color: #f59e0b !important;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35), 0 0 22px 2px rgba(245, 158, 11, 0.45) !important;
+}
+
+.react-flow__node.nf-exec-node--alert::after {
+  content: 'ALERT';
+  background-color: rgba(69, 26, 3, 0.95);
+  border-color: rgba(245, 158, 11, 0.8);
+  color: #fbbf24;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Failed / Error Execution Node */
+.react-flow__node.nf-exec-node--failed > div {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.4), 0 0 24px 3px rgba(239, 68, 68, 0.5) !important;
+}
+
+.react-flow__node.nf-exec-node--failed::after {
+  content: 'FAILED';
+  background-color: rgba(69, 10, 10, 0.96);
+  border-color: rgba(239, 68, 68, 0.85);
+  color: #f87171;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes nf-node-running-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.35), 0 0 22px 2px rgba(6, 182, 212, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.55), 0 0 28px 4px rgba(6, 182, 212, 0.6);
+  }
+}
+
+.nf-node-exec-shell {
+  position: relative;
+  transition: transform 0.16s ease;
+}
+
+.nf-node-exec-shell--selected .nf-node-exec-meta {
+  border-color: rgba(56, 189, 248, 0.85);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+}
+
+.nf-node-exec-meta {
+  position: absolute;
+  bottom: -0.625rem;
+  right: 0.55rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 0.5625rem;
+  font-weight: 700;
+  line-height: 1.25;
+  background-color: rgba(11, 17, 32, 0.95);
+  border: 1px solid rgba(51, 65, 85, 0.85);
+  color: #cbd5e1;
+  pointer-events: none;
+  z-index: 6;
+  box-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.55);
+  transition: transform 0.18s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.react-flow__node.nf-exec-node:hover .nf-node-exec-meta {
+  transform: translateY(1px);
+}
+
+.nf-node-exec-output {
+  padding-left: 0.35rem;
+  border-left: 1px solid rgba(148, 163, 184, 0.28);
+  color: #e2e8f0;
+  max-width: 7.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nf-node-exec-count {
+  padding-left: 0.35rem;
+  border-left: 1px solid rgba(148, 163, 184, 0.28);
+  opacity: 0.85;
+}
+
+@media (max-width: 768px) {
+  .react-flow__node.nf-exec-node::after,
+  .nf-node-exec-meta {
+    font-size: 0.5rem;
+    padding: 0.08rem 0.36rem;
+  }
+
+  .nf-node-exec-output {
+    display: none;
+  }
+}
+
+.nf-node-exec-meta--running {
+  border-color: rgba(6, 182, 212, 0.75);
+  color: #22d3ee;
+}
+
+.nf-node-exec-meta--success {
+  border-color: rgba(34, 197, 94, 0.7);
+  color: #4ade80;
+}
+
+.nf-node-exec-meta--alert {
+  border-color: rgba(245, 158, 11, 0.75);
+  color: #fbbf24;
+}
+
+.nf-node-exec-meta--failed {
+  border-color: rgba(239, 68, 68, 0.8);
+  color: #f87171;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .react-flow__node.nf-exec-node,
+  .react-flow__node.nf-exec-node > div,
+  .react-flow__node.nf-exec-node::after,
+  .nf-node-exec-shell,
+  .nf-node-exec-meta {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+}
