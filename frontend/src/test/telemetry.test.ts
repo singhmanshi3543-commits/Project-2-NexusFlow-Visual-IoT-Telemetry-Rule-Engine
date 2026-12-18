@@ -5,7 +5,11 @@ import {
   appendTelemetryReading,
   computeTelemetryStats,
 } from '../hooks/useTelemetry';
-import type { TelemetryDataPoint } from '../types/telemetry';
+import {
+  DEFAULT_TELEMETRY_SERIES,
+  DEVICE_METRIC_MAP,
+  type TelemetryDataPoint,
+} from '../types/telemetry';
 
 describe('Dashboard Telemetry Stream Handling Suite', () => {
   const sampleStream: TelemetryDataPoint[] = [
@@ -96,5 +100,26 @@ describe('Dashboard Telemetry Stream Handling Suite', () => {
     expect(emptyStats.temperature.min).toBe(0);
     expect(emptyStats.temperature.max).toBe(0);
     expect(emptyStats.temperature.avg).toBe(0);
+  });
+
+  it('should ignore NaN readings when aggregating telemetry statistics', () => {
+    const noisyStream: TelemetryDataPoint[] = [
+      { timestamp: '2026-12-18T10:00:00Z', deviceId: 'TEMP-001', temperature: 30 },
+      { timestamp: '2026-12-18T10:00:02Z', deviceId: 'TEMP-001', temperature: Number.NaN },
+      { timestamp: '2026-12-18T10:00:04Z', deviceId: 'TEMP-001', temperature: 50 },
+    ];
+    const stats = computeTelemetryStats(noisyStream);
+    expect(stats.temperature.sampleCount).toBe(2);
+    expect(stats.temperature.min).toBe(30);
+    expect(stats.temperature.max).toBe(50);
+    expect(stats.temperature.avg).toBe(40);
+  });
+
+  it('should provide formatted series metadata and fleet device metric mappings', () => {
+    expect(DEFAULT_TELEMETRY_SERIES.length).toBeGreaterThanOrEqual(4);
+    const tempSeries = DEFAULT_TELEMETRY_SERIES.find((s) => s.key === 'temperature');
+    expect(tempSeries?.formatter?.(75.25)).toBe('75.3 °C');
+    expect(DEVICE_METRIC_MAP['TURBINE-001']).toContain('temperature');
+    expect(DEVICE_METRIC_MAP['AQI-004']).toContain('air_quality');
   });
 });

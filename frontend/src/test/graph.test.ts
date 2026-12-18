@@ -101,4 +101,41 @@ describe('Graph JSON Serialization & Validation Suite', () => {
     cloned.name = 'Modified Pipeline Name';
     expect(sampleGraph.name).toBe('Turbine Thermal Anomaly Rule');
   });
+
+  it('should detect cyclic connections in pipeline graphs', () => {
+    const cyclicGraph: WorkflowGraph = {
+      ...sampleGraph,
+      edges: [
+        ...sampleGraph.edges,
+        {
+          id: 'edge-cycle',
+          source: 'node-action-1',
+          target: 'node-sensor-1',
+        },
+      ],
+    };
+    const validation = validateWorkflowGraph(cyclicGraph);
+    expect(validation.isValid).toBe(false);
+    expect(validation.errors.some((e) => e.code === 'CYCLE_DETECTED')).toBe(true);
+  });
+
+  it('should strip transient React Flow UI state when serializing to object', () => {
+    const graphWithUiState: WorkflowGraph = {
+      ...sampleGraph,
+      nodes: sampleGraph.nodes.map((node, index) => ({
+        ...node,
+        selected: index === 0,
+        dragging: index === 1,
+      })),
+    };
+    const serializedObj = serializeGraphToObject(graphWithUiState, { stripRuntimeState: true });
+    expect((serializedObj.nodes[0] as any).selected).toBeUndefined();
+    expect((serializedObj.nodes[1] as any).dragging).toBeUndefined();
+  });
+
+  it('should gracefully report errors via tryDeserializeGraph on malformed JSON', () => {
+    const outcome = tryDeserializeGraph('{ invalid-json');
+    expect(outcome.success).toBe(false);
+    expect(outcome.errors && outcome.errors.length > 0).toBe(true);
+  });
 });
